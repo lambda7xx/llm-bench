@@ -44,12 +44,12 @@ def load_arxiv_summary():
         with open(ARXIV_SUMMARY, 'rb') as f:
             return pickle.load(f)
     files = []
-    dataset_path = "/root/autodl-tmp/data/arxiv-summarization/document" #Note(Xiao): this is hacking way to get the path
+    dataset_path = "/opt/dlami/nvme/xiao/datasets/arxiv-summarization/document" #Note(Xiao): this is hacking way to get the path
     for root, dirs, filenames in os.walk(dataset_path):
         for filename in filenames:
             if filename.startswith("train"):
                 files.append(os.path.join(root, filename))
-    dataset_path = "/root/autodl-tmp/data/arxiv-summarization/section" #Note(Xiao): this is hacking way to get the path
+    dataset_path = "/opt/dlami/nvme/xiao/datasets/arxiv-summarization/section" #Note(Xiao): this is hacking way to get the path
 
     for root, dirs, filenames in os.walk(dataset_path):
         for filename in filenames:
@@ -62,7 +62,7 @@ def load_arxiv_summary():
     small = 2000 
     large = 20000
     #NOTE(Xiao):this can change
-    decode_small = 100 
+    decode_small = 400
     decode_large = 2000
     prefill1 = 4000
     prefill2 = 7000
@@ -1130,4 +1130,4 @@ if __name__ == "__main__":
     # else:
     #     print("Invalid dataset")
     #     sys.exit(1)
-    print("Done")
+    # print("Done")
