@@ -26,8 +26,8 @@ sys.setrecursionlimit(10000)
 
 SHAREGPT_PKL = 'sharegpt.pkl'
 LEVAL_PKL = 'leval.pkl'
-LOAD_DATA_COLLECTIONS = "/opt/dlami/nvme/xiao/datasets/new_long_data_collections_20251128.pkl"
-ARXIV_SUMMARY="/opt/dlami/nvme/xiao/datasets/arxiv_summary_20251128.pkl"
+LOAD_DATA_COLLECTIONS = "/ray_spill/new_long_data_collections_20251128.pkl"
+ARXIV_SUMMARY="/ray_spill/arxiv_summary_20251128.pkl"
 
 
 def calculate_std(data):
@@ -500,7 +500,7 @@ def skew_hybridserve_arxiv(
         offline: bool = False
 ):
     print(f"skew_hybridserve_arxiv")
-    MIXED_ARXIV = f"/opt/dlami/nvme/xiao/datasets/nexus/Nexus/skew_arxiv_{total_jobs}.0_ratio_{ratio}_arrival_period_{arrival_period}_arrival_rate_{arrival_rate}.pkl"
+    MIXED_ARXIV = f"/ray_spill/datasets/skew_arxiv_{total_jobs}.0_ratio_{ratio}_arrival_period_{arrival_period}_arrival_rate_{arrival_rate}.pkl"
     if os.path.exists(MIXED_ARXIV):
         print(f"1 os.path.exists(MIXED_SHAREGPT_LONG_DATA_COLLECT):{MIXED_ARXIV}", flush=True)
         with open(MIXED_ARXIV, 'rb') as f:
@@ -607,7 +607,7 @@ def skew_hybridserve_mixed_sharegpt_long_data_collections_leval(
         offline: bool = False
 ):
     print(f"mixed_sharegpt_long_data_collections_leval")
-    MIXED_SHAREGPT_LONG_DATA_COLLECT = f"/opt/dlami/nvme/xiao/datasets/nexus/Nexus/long_data_collect_leval_total_jobs_{total_jobs}.0_ratio_{ratio}_arrival_period_{arrival_period}_arrival_rate_{arrival_rate}.pkl"
+    MIXED_SHAREGPT_LONG_DATA_COLLECT = f"/ray_spill/datasets/long_data_collect_leval_total_jobs_{total_jobs}.0_ratio_{ratio}_arrival_period_{arrival_period}_arrival_rate_{arrival_rate}.pkl"
     if os.path.exists(MIXED_SHAREGPT_LONG_DATA_COLLECT):
         print(f"1 os.path.exists(MIXED_SHAREGPT_LONG_DATA_COLLECT):{MIXED_SHAREGPT_LONG_DATA_COLLECT}", flush=True)
         with open(MIXED_SHAREGPT_LONG_DATA_COLLECT, 'rb') as f:
