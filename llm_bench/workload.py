@@ -26,8 +26,8 @@ sys.setrecursionlimit(10000)
 
 SHAREGPT_PKL = 'sharegpt.pkl'
 LEVAL_PKL = 'leval.pkl'
-LOAD_DATA_COLLECTIONS = 'long_data_collections.pkl'
-ARXIV_SUMMARY="arxiv_summary.pkl"
+LOAD_DATA_COLLECTIONS = "/opt/dlami/nvme/xiao/datasets/new_long_data_collections_20251128.pkl"
+ARXIV_SUMMARY="/opt/dlami/nvme/xiao/datasets/arxiv_summary_20251128.pkl"
 
 
 def calculate_std(data):
@@ -243,7 +243,9 @@ def load_lonngserve_dataset(
 #Long-Data-Collections: avg input:5545.622961428941 and std_input:1421.5441673262058 and p90 input:7489.0 and p99 input:7950.0 
 #Long-Data-Collections: avg output:173.623996893606 and std_output:175.06535842152365 and p90 output:278.0 and p99 output:1066.0
 def load_long_data_collections():
+    print(f"LOAD_DATA_COLLECTIONS:{LOAD_DATA_COLLECTIONS}")
     if os.path.exists(LOAD_DATA_COLLECTIONS):
+        print(f"LOAD_DATA_COLLECTIONS:{LOAD_DATA_COLLECTIONS}")
         with open(LOAD_DATA_COLLECTIONS, 'rb') as f:
             return pickle.load(f)
     path = "/root/autodl-tmp/natural_questions_10_200_docs.jsonl" #Xiao: this is hacking way to get the path
@@ -498,7 +500,7 @@ def skew_hybridserve_arxiv(
         offline: bool = False
 ):
     print(f"skew_hybridserve_arxiv")
-    MIXED_ARXIV = f"skew_arxiv_{total_jobs}.0_ratio_{ratio}_arrival_period_{arrival_period}_arrival_rate_{arrival_rate}.pkl"
+    MIXED_ARXIV = f"/opt/dlami/nvme/xiao/datasets/nexus/Nexus/skew_arxiv_{total_jobs}.0_ratio_{ratio}_arrival_period_{arrival_period}_arrival_rate_{arrival_rate}.pkl"
     if os.path.exists(MIXED_ARXIV):
         print(f"1 os.path.exists(MIXED_SHAREGPT_LONG_DATA_COLLECT):{MIXED_ARXIV}", flush=True)
         with open(MIXED_ARXIV, 'rb') as f:
@@ -509,35 +511,38 @@ def skew_hybridserve_arxiv(
     leval_calls = []  # load_leval_dataset()
 
     decode_threshold1 = 100
-    decode_threshold2 = 500
+    decode_threshold2 = 600
     prefill_threshold1 = 4000
-    prefill_threshold2 = 7000
+    prefill_threshold2 = 8000
 
-    short_prefill = [
-        x for x in long_data_collect
-        if  x.prefill_tokens <=  prefill_threshold1 and decode_threshold1 <= x.decode_tokens <= decode_threshold2
-    ]
+    # short_prefill = [
+    #     x for x in long_data_collect
+    #     if  x.prefill_tokens <=  prefill_threshold1 and decode_threshold1 <= x.decode_tokens <= decode_threshold2
+    # ]
+    short_prefill = []
     long_prefill = [
         x for x in long_data_collect
-        if  prefill_threshold1 < x.prefill_tokens <= prefill_threshold2  and decode_threshold1 <= x.decode_tokens <= decode_threshold2
+        if  prefill_threshold1 < x.prefill_tokens <= prefill_threshold2  and x.decode_tokens <= decode_threshold2
     ]
     print(f"len(short_prefill): {len(short_prefill)} and len(long_prefill): {len(long_prefill)}", flush=True)
     # Step 2: Decide sample sizes
 
     remaining_jobs = int(total_jobs)
-    long_quota = int(remaining_jobs * 0.25)
-    short_quota = int(remaining_jobs - long_quota)
-    print(f"short quota: {short_quota} and long_quota: {long_quota} and remaining_jobs :{remaining_jobs }", flush=True)
-    if len(long_prefill) >= long_quota:
-        selected_long = random.sample(long_prefill, long_quota)
-    else:
-        selected_long = long_prefill
-        short_quota += long_quota - len(long_prefill)
+    long_quota = remaining_jobs
+    # long_quota = int(remaining_jobs * 0.25)
+    # short_quota = int(remaining_jobs - long_quota)
+    # print(f"short quota: {short_quota} and long_quota: {long_quota} and remaining_jobs :{remaining_jobs }", flush=True)
+    # if len(long_prefill) >= long_quota:
+    #     selected_long = random.sample(long_prefill, long_quota)
+    # else:
+    #     selected_long = long_prefill
+    #     short_quota += long_quota - len(long_prefill)
 
-    selected_short = random.sample(short_prefill, min(int(short_quota), len(short_prefill)))
-    new_arxiv_calls = selected_short + selected_long
+    # selected_short = random.sample(short_prefill, min(int(short_quota), len(short_prefill)))
+    selected_long = random.sample(long_prefill, long_quota)
+    new_arxiv_calls =  selected_long
     random.shuffle(new_arxiv_calls)
-    print(f"skew_hybridserve_arxiv, len(selected_shor):{len(selected_short)} and  len(selected_long):{len(selected_long)} and total_jobs:{total_jobs}", flush=True)
+    print(f"skew_hybridserve_arxiv and  len(selected_long):{len(selected_long)} and total_jobs:{total_jobs}", flush=True)
     # Step 3: Sample sharegpt
 
 
@@ -602,7 +607,7 @@ def skew_hybridserve_mixed_sharegpt_long_data_collections_leval(
         offline: bool = False
 ):
     print(f"mixed_sharegpt_long_data_collections_leval")
-    MIXED_SHAREGPT_LONG_DATA_COLLECT = f"skew_mixed_sharegpt_long_data_collect_leval_total_jobs_{total_jobs}.0_ratio_{ratio}_arrival_period_{arrival_period}_arrival_rate_{arrival_rate}.pkl"
+    MIXED_SHAREGPT_LONG_DATA_COLLECT = f"/opt/dlami/nvme/xiao/datasets/nexus/Nexus/long_data_collect_leval_total_jobs_{total_jobs}.0_ratio_{ratio}_arrival_period_{arrival_period}_arrival_rate_{arrival_rate}.pkl"
     if os.path.exists(MIXED_SHAREGPT_LONG_DATA_COLLECT):
         print(f"1 os.path.exists(MIXED_SHAREGPT_LONG_DATA_COLLECT):{MIXED_SHAREGPT_LONG_DATA_COLLECT}", flush=True)
         with open(MIXED_SHAREGPT_LONG_DATA_COLLECT, 'rb') as f:
